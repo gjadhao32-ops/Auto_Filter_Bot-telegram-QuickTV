@@ -65,10 +65,21 @@ REQST_CHANNEL = int(reqst_channel) if reqst_channel and id_pattern.search(reqst_
 INDEX_REQ_CHANNEL = int(environ.get('INDEX_REQ_CHANNEL',-100))
 
 # Force Subscription Channels (Users must join these before using the bot)
-auth_req_channels = environ.get("AUTH_REQ_CHANNELS", "-100")
-auth_channels = environ.get("AUTH_CHANNELS", "-1005889503743")
-AUTH_REQ_CHANNELS = [int(ch) for ch in auth_req_channels.split() if ch and id_pattern.match(ch)]
-AUTH_CHANNELS = [int(ch) for ch in auth_channels.split() if ch and id_pattern.match(ch)]
+# AUTH_REQ_CHANNELS is reserved for channels that use join-request verification.
+# Keep it empty by default; never treat the placeholder "-100" as a real channel ID.
+auth_req_channels = environ.get("AUTH_REQ_CHANNELS", "")
+auth_channels = environ.get("AUTH_CHANNELS", "-1005889503743 -1004294059249")
+
+def _valid_channel_id(value):
+    """Accept complete Telegram channel IDs and reject placeholders such as '-100'."""
+    return bool(re.fullmatch(r"-100\\d{6,}", str(value).strip()))
+
+AUTH_REQ_CHANNELS = [
+    int(ch) for ch in auth_req_channels.split() if _valid_channel_id(ch)
+]
+AUTH_CHANNELS = [
+    int(ch) for ch in auth_channels.split() if _valid_channel_id(ch)
+]
 
 # User Access Lists
 auth_users = [int(user) if id_pattern.search(user) else user for user in environ.get('AUTH_USERS', '').split()]
