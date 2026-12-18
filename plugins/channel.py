@@ -10,7 +10,7 @@ from pyrogram import Client, filters, enums
 from info import CHANNELS, LINK_PREVIEW, ABOVE_PREVIEW, BAD_WORDS, LANDSCAPE_POSTER, TMDB_POSTER
 
 # Auto-post destination: only this channel receives future movie posts.
-MOVIE_UPDATE_CHANNEL = -1004348619210
+MOVIE_UPDATE_CHANNEL = -1005889503743
 from Script import script
 from database.ia_filterdb import save_file
 from pyrogram.types import InlineKeyboardMarkup, InlineKeyboardButton, LinkPreviewOptions
