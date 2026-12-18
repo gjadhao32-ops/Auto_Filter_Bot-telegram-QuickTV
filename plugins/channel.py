@@ -274,11 +274,28 @@ async def media_handler(client, message):
         logger.exception("Error processing media")
 
 
+async def _attach_poster_to_movie(client, base_name, poster_file_id, poster_message_id):
+    """Attach a separately uploaded poster and publish the waiting movie."""
+    result = await db.movie_updates.update_one(
+        {"_id": base_name, "manual_poster_required": True, "pending_poster": True},
+        {"$set": {
+            "poster_file_id": poster_file_id,
+            "pending_poster": False,
+            "poster_message_id": poster_message_id
+        }}
+    )
+    if getattr(result, "modified_count", 0):
+        logger.info("Poster attached to '%s'; publishing channel post.", base_name)
+        await send_movie_update(client, base_name)
+        return True
+    return False
+
+
 @Client.on_message(filters.chat(CHANNELS) & filters.photo)
 async def poster_handler(client, message):
-    """Manual poster uploads are paused until PHOTO_UPLOAD_ENABLED is enabled."""
+    """Accept a poster sent as a separate message before or after its movie file."""
     if not PHOTO_UPLOAD_ENABLED:
-        logger.info("Photo upload ignored: manual poster uploads are temporarily disabled.")
+        logger.info("Photo upload ignored: manual poster uploads are disabled.")
         return
     try:
         if not message.photo:
@@ -287,28 +304,28 @@ async def poster_handler(client, message):
         if not hasattr(db, "movie_updates"):
             db.movie_updates = db.db.movie_updates
 
+        poster_file_id = message.photo.file_id
         movie_doc = await db.movie_updates.find_one(
             {"manual_poster_required": True, "pending_poster": True},
             sort=[("created_at", -1)]
         )
-        if not movie_doc:
-            logger.info("Poster received but no movie is waiting for a poster.")
+        if movie_doc and await _attach_poster_to_movie(
+            client, movie_doc["_id"], poster_file_id, message.id
+        ):
             return
 
-        base_name = movie_doc["_id"]
-        poster_file_id = message.photo.file_id
-        await db.movie_updates.update_one(
-            {"_id": base_name, "pending_poster": True},
-            {"$set": {
-                "poster_file_id": poster_file_id,
-                "pending_poster": False,
-                "poster_message_id": message.id
-            }}
-        )
-        logger.info("Poster attached to '%s'; publishing channel post.", base_name)
-        await send_movie_update(client, base_name)
+        # The photo can arrive while the media handler is still saving/indexing
+        # the movie. Keep it briefly so the next movie record can claim it.
+        if not hasattr(db, "pending_posters"):
+            db.pending_posters = db.db.pending_posters
+        await db.pending_posters.insert_one({
+            "file_id": poster_file_id,
+            "message_id": message.id,
+            "created_at": datetime.now()
+        })
+        logger.info("Poster queued; waiting briefly for its movie database record.")
     except Exception:
-        logger.exception("Error attaching uploaded poster")
+        logger.exception("Error handling uploaded poster")
 
 
 async def process_and_send_update(client, filename, caption):
@@ -420,8 +437,24 @@ async def _process_with_lock(client, filename, caption, media_info, base_name, p
         }
         try:
             await db.movie_updates.insert_one(movie_doc)
-            logger.info("Movie '%s' saved; waiting for its uploaded photo before publishing.", base_name)
             movie_doc = await db.movie_updates.find_one({"_id": base_name})
+
+            # Claim a photo that arrived just before this movie finished indexing.
+            if PHOTO_UPLOAD_ENABLED:
+                if not hasattr(db, "pending_posters"):
+                    db.pending_posters = db.db.pending_posters
+                queued_poster = await db.pending_posters.find_one(
+                    {"created_at": {"$gte": datetime.now() - timedelta(minutes=10)}},
+                    sort=[("created_at", -1)]
+                )
+                if queued_poster:
+                    attached = await _attach_poster_to_movie(
+                        client, base_name, queued_poster["file_id"], queued_poster["message_id"]
+                    )
+                    if attached:
+                        await db.pending_posters.delete_one({"_id": queued_poster["_id"]})
+                        movie_doc = await db.movie_updates.find_one({"_id": base_name})
+            logger.info("Movie '%s' saved; poster received or pending before channel publishing.", base_name)
         except DuplicateKeyError:
             movie_doc = await db.movie_updates.find_one({"_id": base_name})
             if movie_doc:
