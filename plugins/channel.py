@@ -721,9 +721,9 @@ def generate_movie_message(movie_doc, base_name):
     # Use the original upload caption/name in the channel post, not the normalized title.
     filename_display = str(movie_doc.get("display_name") or base_name).strip()
     # Remove channel-specific branding/file suffix only from the channel announcement.
-    filename_display = re.sub(r"(?i)\\[@FilmsChor\\]|\\bFilmsChor\\.mp4\\b", "", filename_display)
-    filename_display = "\\n".join(
-        re.sub(r"[ \\t]{2,}", " ", line).strip()
+    filename_display = re.sub(r"(?i)\[@FilmsChor\]|\bFilmsChor\.mp4\b", "", filename_display)
+    filename_display = "\n".join(
+        re.sub(r"[ \t]{2,}", " ", line).strip()
         for line in filename_display.splitlines()
         if line.strip()
     )
