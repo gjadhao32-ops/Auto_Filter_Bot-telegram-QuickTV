@@ -284,7 +284,9 @@ async def start(client, message):
                 return await message.reply_text("<b>❌ Is title ki files abhi available nahi hain.</b>", parse_mode=enums.ParseMode.HTML)
             key = f"{message.chat.id}-{message.id}"
             temp.GETALL[key] = matched_files
-            message.text = f"/start allfiles_{message.chat.id}_{key}"
+            # Update the parsed command too; changing message.text alone does not
+            # change Pyrogram's already-parsed message.command payload.
+            message.command = ["start", f"allfiles_{message.chat.id}_{key}"]
 
         data = message.command[1]
         # The retry deep-link is accepted only after verification (or for premium users).
