@@ -72,7 +72,7 @@ auth_channels = environ.get("AUTH_CHANNELS", "-1005889503743 -1004294059249")
 
 def _valid_channel_id(value):
     """Accept complete Telegram channel IDs and reject placeholders such as '-100'."""
-    return bool(re.fullmatch(r"-100\\d{6,}", str(value).strip()))
+    return bool(re.fullmatch(r"-100\d{6,}", str(value).strip()))
 
 AUTH_REQ_CHANNELS = [
     int(ch) for ch in auth_req_channels.split() if _valid_channel_id(ch)
