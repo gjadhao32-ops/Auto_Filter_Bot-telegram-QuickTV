@@ -274,7 +274,7 @@ async def start(client, message):
             # Resolve every indexed quality/edition for this title and pass the
             # collection into the existing all-files delivery path. This keeps
             # force-join, verification, daily limits and premium quotas intact.
-            matched_files, next_offset, total_matches = await get_search_results(
+            matched_files, _, total_matches = await get_search_results(
                 chat_id=message.chat.id,
                 query=movie,
                 offset=0,
@@ -282,28 +282,6 @@ async def start(client, message):
             )
             if not matched_files:
                 return await message.reply_text("<b>❌ Is title ki files abhi available nahi hain.</b>", parse_mode=enums.ParseMode.HTML)
-
-            # Collect every matching quality/edition, not only the first result page.
-            all_matched_files = list(matched_files)
-            seen_offsets = set()
-            while next_offset:
-                try:
-                    page_offset = int(next_offset)
-                except (TypeError, ValueError):
-                    break
-                if page_offset in seen_offsets:
-                    break
-                seen_offsets.add(page_offset)
-                more_files, next_offset, _ = await get_search_results(
-                    chat_id=message.chat.id,
-                    query=movie,
-                    offset=page_offset,
-                    filter=True
-                )
-                if not more_files:
-                    break
-                all_matched_files.extend(more_files)
-            matched_files = all_matched_files
             key = f"{message.chat.id}-{message.id}"
             temp.GETALL[key] = matched_files
             # Update the parsed command too; changing message.text alone does not
@@ -453,12 +431,10 @@ async def start(client, message):
                 if not files:
                     return await message.reply('<b><i>ɴᴏ ꜱᴜᴄʜ ꜰɪʟᴇ ᴇxɪꜱᴛꜱ !</b></i>')
                 if not is_premium:
-                    daily_limit = 7 if verified_today else 3
-                    current_count = await db.get_daily_file_count(user_id)
-                    if current_count >= daily_limit:
-                        return await message.reply_text(
-                            f"🎁 ᴀᴀᴊ ᴋɪ {daily_limit}/{daily_limit} ꜰʀᴇᴇ ꜰɪʟᴇ ʟɪᴍɪᴛ ᴘᴜʀɪ ʜᴏ ɢᴀʏɪ ʜᴀɪ. ᴋᴀʟ ᴅᴏʙᴀʀᴀ ᴛʀʏ ᴋᴀʀᴇɪɴ."
-                        )
+                    remaining_slots = max(0, (7 if verified_today else 3) - await db.get_daily_file_count(user_id))
+                    files = files[:remaining_slots]
+                    if not files:
+                        return await message.reply_text("🎁 ᴀᴀᴊ ᴋɪ 7/7 ꜰʀᴇᴇ ꜰɪʟᴇ ʟɪᴍɪᴛ ᴘᴜʀɪ ʜᴏ ɢᴀʏɪ ʜᴀɪ. ᴋᴀʟ ᴅᴏʙᴀʀᴀ ᴛʀʏ ᴋᴀʀᴇɪɴ.")
                 send_allfiles = []
                 cover = None
                 for file in files:
@@ -495,12 +471,8 @@ async def start(client, message):
                             reply_markup=InlineKeyboardMarkup(btn)
                         )
                     send_allfiles.append(msg)
-
-                # One all-qualities request is one free-file usage, regardless
-                # of how many matching quality files were delivered successfully.
-                if send_allfiles and not is_premium:
-                    await notify_daily_file_status(client, user_id)
-
+                    if not is_premium:
+                        await notify_daily_file_status(client, user_id)
                 k = await client.send_message(chat_id=message.from_user.id, text=script.DEL_MSG.format(get_time(DELETE_TIME)), parse_mode=enums.ParseMode.HTML)
 
                 await asyncio.sleep(DELETE_TIME)
