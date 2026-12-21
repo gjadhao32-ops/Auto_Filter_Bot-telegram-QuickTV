@@ -1,3 +1,4 @@
+import html
 import re
 import random
 import logging
@@ -418,6 +419,8 @@ async def _process_with_lock(client, filename, caption, media_info, base_name, p
         movie_doc = {
             "_id": base_name,
             "files": [file_data],
+            # Preserve the exact name/caption supplied with the original database upload.
+            "display_name": (caption or "").strip() or filename,
             "poster_url": details.get("backdrop_url") if LANDSCAPE_POSTER and TMDB_POSTER and details.get("backdrop_url") and not error_tmdb else details.get("poster_url"),
             "genres": genres,
             "rating": details.get("rating", "N/A"),
@@ -715,10 +718,9 @@ def generate_movie_message(movie_doc, base_name):
 
     rating_text = "-" if r == 0.0 else str(rating)
     year_val = str(movie_doc.get("year") or "")
-    filename_display = base_name
-    filename_display = re.sub(r"(?i)[\s_-]*FilmsChor\s*$", "", filename_display).strip()
-    if year_val and filename_display.strip().endswith(year_val):
-        filename_display = filename_display.strip()[:-len(year_val)].strip()
+    # Use the original upload caption/name in the channel post, not the normalized title.
+    filename_display = str(movie_doc.get("display_name") or base_name).strip()
+    filename_display = html.escape(filename_display)
     return script.MOVIE_UPDATE_NOTIFY_TXT.format(
         poster_url=movie_doc.get("poster_url", ""),
         imdb_url=movie_doc.get("imdb_url", ""),
