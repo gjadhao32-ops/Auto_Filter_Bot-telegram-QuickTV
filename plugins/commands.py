@@ -269,24 +269,13 @@ async def start(client, message):
             return  
 
         if len(message.command) == 2 and message.command[1].startswith('getfile'):
-            movies = message.command[1].split("-", 1)[1]
-            movie = movies.replace('-', ' ').strip()
-            # Resolve every indexed quality/edition for this title and pass the
-            # collection into the existing all-files delivery path. This keeps
-            # force-join, verification, daily limits and premium quotas intact.
-            matched_files, _, total_matches = await get_search_results(
-                chat_id=message.chat.id,
-                query=movie,
-                offset=0,
-                filter=True
-            )
-            if not matched_files:
-                return await message.reply_text("<b>❌ Is title ki files abhi available nahi hain.</b>", parse_mode=enums.ParseMode.HTML)
-            key = f"{message.chat.id}-{message.id}"
-            temp.GETALL[key] = matched_files
-            # Update the parsed command too; changing message.text alone does not
-            # change Pyrogram's already-parsed message.command payload.
-            message.command = ["start", f"allfiles_{message.chat.id}_{key}"]
+            # Restore the previous WATCH / DOWNLOAD behavior: open the normal
+            # search-results list and let the user choose an individual file.
+            # Do not convert this deep link into the direct all-files delivery path.
+            movie = message.command[1].split("-", 1)[1].replace("-", " ").strip()
+            message.text = movie
+            await auto_filter(client, message)
+            return
 
         data = message.command[1]
         # The retry deep-link is accepted only after verification (or for premium users).
