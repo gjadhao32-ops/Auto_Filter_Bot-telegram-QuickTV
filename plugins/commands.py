@@ -435,12 +435,14 @@ async def start(client, message):
                     # Send the exact original caption saved from the database upload.
                     # Do not replace it with the bot's custom caption template.
                     f_caption = files1.caption or clean_filename(files1.file_name)
+                    f_caption = f"<b>{f_caption}</b>"
                     btn = await stream_buttons(message.from_user.id, file_id)
                     if files1.file_type == 'video':
                         msg = await client.send_video(
                             chat_id=message.from_user.id,
                             video=file_id,
                             caption=f_caption,
+                            parse_mode=enums.ParseMode.HTML,
                             video_cover=cover,
                             protect_content=not is_premium,
                             reply_markup=InlineKeyboardMarkup(btn)
@@ -450,6 +452,7 @@ async def start(client, message):
                             chat_id=message.from_user.id,
                             file_id=file_id,
                             caption=f_caption,
+                            parse_mode=enums.ParseMode.HTML,
                             protect_content=not is_premium,
                             reply_markup=InlineKeyboardMarkup(btn)
                         )
@@ -534,6 +537,7 @@ async def start(client, message):
         cover = files.cover if files.cover else None
         # Use the original database-upload caption in bot file delivery too.
         f_caption = files.caption or clean_filename(files.file_name)
+        f_caption = f"<b>{f_caption}</b>"
         if is_premium and not await check_prime_download_quota(client, user_id):
             return
         btn = await stream_buttons(message.from_user.id, file_id)
@@ -542,6 +546,7 @@ async def start(client, message):
                 chat_id=message.from_user.id,
                 video=file_id,
                 caption=f_caption,
+                parse_mode=enums.ParseMode.HTML,
                 video_cover=cover,
                 protect_content=not is_premium,
                 reply_markup=InlineKeyboardMarkup(btn)
@@ -551,6 +556,7 @@ async def start(client, message):
                 chat_id=message.from_user.id,
                 file_id=file_id,
                 caption=f_caption,
+                parse_mode=enums.ParseMode.HTML,
                 protect_content=not is_premium,
                 reply_markup=InlineKeyboardMarkup(btn)
             )
