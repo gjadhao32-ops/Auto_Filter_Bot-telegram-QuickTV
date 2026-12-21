@@ -432,17 +432,9 @@ async def start(client, message):
                     title = clean_filename(files1.file_name)
                     cover = files1.cover
                     size = get_size(files1.file_size)
-                    f_caption = files1.caption
-                    settings = await get_settings(int(grp_id))
-                    DREAMX_CAPTION = settings.get('caption', CUSTOM_FILE_CAPTION)
-                    if DREAMX_CAPTION:
-                        try:
-                            f_caption=DREAMX_CAPTION.format(file_name= '' if title is None else title, file_size='' if size is None else size, file_caption='' if f_caption is None else f_caption)
-                        except Exception as e:
-                            logger.warning("Failed to format caption: %s", e)
-                            f_caption = clean_filename(files1.file_name)
-                    if f_caption is None:
-                        f_caption = f"{clean_filename(files1.file_name)}"
+                    # Send the exact original caption saved from the database upload.
+                    # Do not replace it with the bot's custom caption template.
+                    f_caption = files1.caption or clean_filename(files1.file_name)
                     btn = await stream_buttons(message.from_user.id, file_id)
                     if files1.file_type == 'video':
                         msg = await client.send_video(
@@ -540,17 +532,8 @@ async def start(client, message):
         title = clean_filename(files.file_name)
         size = get_size(files.file_size)
         cover = files.cover if files.cover else None
-        f_caption = files.caption
-        settings = await get_settings(int(grp_id))            
-        DREAMX_CAPTION = settings.get('caption', CUSTOM_FILE_CAPTION)
-        if DREAMX_CAPTION:
-            try:
-                f_caption=DREAMX_CAPTION.format(file_name= '' if title is None else title, file_size='' if size is None else size, file_caption='' if f_caption is None else f_caption)
-            except Exception as e:
-                logger.warning("Failed to format caption: %s", e)
-                f_caption = clean_filename(files.file_name)
-        if f_caption is None:
-            f_caption = clean_filename(files.file_name)
+        # Use the original database-upload caption in bot file delivery too.
+        f_caption = files.caption or clean_filename(files.file_name)
         if is_premium and not await check_prime_download_quota(client, user_id):
             return
         btn = await stream_buttons(message.from_user.id, file_id)
