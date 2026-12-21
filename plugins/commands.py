@@ -366,7 +366,8 @@ async def start(client, message):
             return
 
         user_id = m.from_user.id
-        is_premium = await db.has_premium_access(user_id)
+        is_admin = user_id in ADMINS
+        is_premium = await db.has_premium_access(user_id) or is_admin
         daily_file_count = 0
         verified_today = False
         if not is_premium:
@@ -437,7 +438,7 @@ async def start(client, message):
                 send_allfiles = []
                 cover = None
                 for file in files:
-                    if is_premium and not await check_prime_download_quota(client, user_id):
+                    if is_premium and not is_admin and not await check_prime_download_quota(client, user_id):
                         break
                     file_id = file.file_id
                     files_ = await get_file_details(file_id)
@@ -497,7 +498,7 @@ async def start(client, message):
                     if COVERX:
                         cover = details[0].cover if details[0].cover else None
                     is_video = details[0].file_type == 'video'
-                if is_premium and not await check_prime_download_quota(client, user_id):
+                if is_premium and not is_admin and not await check_prime_download_quota(client, user_id):
                     return
                 btn = await stream_buttons(message.from_user.id, file_id)
                 if is_video:
@@ -551,7 +552,7 @@ async def start(client, message):
         # Use the original database-upload caption in bot file delivery too.
         f_caption = files.caption or clean_filename(files.file_name)
         f_caption = f"<b>{f_caption}</b>"
-        if is_premium and not await check_prime_download_quota(client, user_id):
+        if is_premium and not is_admin and not await check_prime_download_quota(client, user_id):
             return
         btn = await stream_buttons(message.from_user.id, file_id)
         if files.file_type == 'video':
