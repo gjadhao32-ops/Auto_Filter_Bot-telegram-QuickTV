@@ -276,9 +276,7 @@ Mᴇꜱꜱᴀɢᴇ : <b>{}</b>"""
 🤖 𝗣𝗼𝘄𝗲𝗿𝗲𝗱 𝗯𝘆 : <a href="https://t.me/{bot_username}"><b>{bot_name}</b></a> 🔍"""
 
 
-    IMDB_TEMPLATE_TXT = """<b><a href={url}>{title}</a> (<a href={url}/releaseinfo>{year}</a>)</b>
-
-sʜᴏᴡɴ ɪɴ : {remaining_seconds} <i>sᴇᴄ</i>⚡️
+    IMDB_TEMPLATE_TXT = """sʜᴏᴡɴ ɪɴ : {remaining_seconds} <i>sᴇᴄ</i>⚡️
 <b>ʀᴇǫ ʙʏ : {message.from_user.mention}</b>"""
 
     LOGO = r"""
