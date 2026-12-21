@@ -1576,18 +1576,6 @@ async def auto_filter(client, msg, spoll=False):
             m = await message.reply_text(script.SEARCHING_TXT.format(search))
             settings = await get_settings(message.chat.id)
             await msg.message.delete()
-        # In private chat, deliver all matching qualities immediately through
-        # the same /start delivery pipeline used by channel WATCH / DOWNLOAD links.
-        if message.chat.type == enums.ChatType.PRIVATE and not spoll:
-            try:
-                await m.delete()
-            except Exception:
-                pass
-            message.command = ["start", f"getfile-{search}"]
-            from plugins.commands import start as deliver_private_request
-            await deliver_private_request(client, message)
-            return
-
         key = f"{message.chat.id}-{message.id}"
         FRESH[key] = search
         temp.GETALL[key] = files
