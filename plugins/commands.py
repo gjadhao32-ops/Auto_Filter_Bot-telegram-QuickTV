@@ -453,10 +453,12 @@ async def start(client, message):
                 if not files:
                     return await message.reply('<b><i>ɴᴏ ꜱᴜᴄʜ ꜰɪʟᴇ ᴇxɪꜱᴛꜱ !</b></i>')
                 if not is_premium:
-                    remaining_slots = max(0, (7 if verified_today else 3) - await db.get_daily_file_count(user_id))
-                    files = files[:remaining_slots]
-                    if not files:
-                        return await message.reply_text("🎁 ᴀᴀᴊ ᴋɪ 7/7 ꜰʀᴇᴇ ꜰɪʟᴇ ʟɪᴍɪᴛ ᴘᴜʀɪ ʜᴏ ɢᴀʏɪ ʜᴀɪ. ᴋᴀʟ ᴅᴏʙᴀʀᴀ ᴛʀʏ ᴋᴀʀᴇɪɴ.")
+                    daily_limit = 7 if verified_today else 3
+                    current_count = await db.get_daily_file_count(user_id)
+                    if current_count >= daily_limit:
+                        return await message.reply_text(
+                            f"🎁 ᴀᴀᴊ ᴋɪ {daily_limit}/{daily_limit} ꜰʀᴇᴇ ꜰɪʟᴇ ʟɪᴍɪᴛ ᴘᴜʀɪ ʜᴏ ɢᴀʏɪ ʜᴀɪ. ᴋᴀʟ ᴅᴏʙᴀʀᴀ ᴛʀʏ ᴋᴀʀᴇɪɴ."
+                        )
                 send_allfiles = []
                 cover = None
                 for file in files:
@@ -493,8 +495,12 @@ async def start(client, message):
                             reply_markup=InlineKeyboardMarkup(btn)
                         )
                     send_allfiles.append(msg)
-                    if not is_premium:
-                        await notify_daily_file_status(client, user_id)
+
+                # One all-qualities request is one free-file usage, regardless
+                # of how many matching quality files were delivered successfully.
+                if send_allfiles and not is_premium:
+                    await notify_daily_file_status(client, user_id)
+
                 k = await client.send_message(chat_id=message.from_user.id, text=script.DEL_MSG.format(get_time(DELETE_TIME)), parse_mode=enums.ParseMode.HTML)
 
                 await asyncio.sleep(DELETE_TIME)
