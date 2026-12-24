@@ -1195,7 +1195,7 @@ async def cb_handler(client: Client, query: CallbackQuery):
                         InlineKeyboardButton(' ᴡᴀᴛᴄʜ ᴏɴʟɪɴᴇ ', url=dreamx_stream)
                     ],
                     [
-                        InlineKeyboardButton(' ᴊᴏɪɴ ᴜᴘᴅᴀᴛᴇꜱ ᴄʜᴀɴɴᴇʟ ', url=UPDATE_CHNL_LNK)
+                        InlineKeyboardButton('✧ JOIN UPDATES CHANNEL ✧', url=UPDATE_CHNL_LNK)
                     ]
                 ])
             )
