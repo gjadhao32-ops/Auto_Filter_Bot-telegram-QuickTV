@@ -1215,7 +1215,7 @@ async def cb_handler(client: Client, query: CallbackQuery):
             photo="https://i.ibb.co/whf8xF7j/photo-2025-07-26-10-42-46-7531339305176793100.jpg",
             caption=script.PRE_STREAM,
             reply_markup=InlineKeyboardMarkup([
-                [InlineKeyboardButton("✧ 🚀 Buy Premium 🚀 ✧", callback_data="premium_info")]
+                [InlineKeyboardButton("🚀 Buy Premium 🚀", callback_data="premium_info")]
             ])
         )
         await asyncio.sleep(DELETE_TIME)
@@ -1225,9 +1225,7 @@ async def cb_handler(client: Client, query: CallbackQuery):
         buttons = [[
             InlineKeyboardButton('✧ Hᴇʟᴘ 📢 ✧', callback_data='help'),
             InlineKeyboardButton('✧ Uᴘɢʀᴀᴅᴇ 🎟️ ✧', callback_data="premium_info"),
-        ],[
-            InlineKeyboardButton('✧ Uᴘᴅᴀᴛᴇs Cʜᴀɴɴᴇʟ ✧', url='https://t.me/QuickTV_Shows')
-        ]]
+]]
         reply_markup = InlineKeyboardMarkup(buttons)
         current_time = datetime.now(TZ)
         curr_time = current_time.hour
@@ -1280,12 +1278,10 @@ async def cb_handler(client: Client, query: CallbackQuery):
 
     elif query.data == "donation":
         buttons = [[
-            InlineKeyboardButton('✧ 🌲 Sᴇɴᴅ Dᴏɴᴀᴛᴇ Sᴄʀᴇᴇɴsʜᴏᴛ Hᴇʀᴇ ✧', url=OWNER_LNK)
+            InlineKeyboardButton('🌲 Sᴇɴᴅ Dᴏɴᴀᴛᴇ Sᴄʀᴇᴇɴsʜᴏᴛ Hᴇʀᴇ', url=OWNER_LNK)
         ], [
-            InlineKeyboardButton('✧ ⇍ ʙᴀᴄᴋ ⇏ ✧', callback_data='about')
-        ],[
-            InlineKeyboardButton('✧ Uᴘᴅᴀᴛᴇs Cʜᴀɴɴᴇʟ ✧', url='https://t.me/QuickTV_Shows')
-        ]]
+            InlineKeyboardButton('⇍ ʙᴀᴄᴋ ⇏', callback_data='about')
+]]
         reply_markup = InlineKeyboardMarkup(buttons)
         # Acknowledge the callback immediately so Telegram does not keep loading.
         await query.answer()
@@ -1324,10 +1320,8 @@ async def cb_handler(client: Client, query: CallbackQuery):
                 logger.exception("Donation text fallback also failed")
     elif query.data == "help":
         buttons = [[
-            InlineKeyboardButton('✧ ⇋ ʙᴀᴄᴋ ᴛᴏ ʜᴏᴍᴇ ⇋ ✧', callback_data='start')
-        ],[
-            InlineKeyboardButton('✧ Uᴘᴅᴀᴛᴇs Cʜᴀɴɴᴇʟ ✧', url='https://t.me/QuickTV_Shows')
-        ]]
+            InlineKeyboardButton('⇋ ʙᴀᴄᴋ ᴛᴏ ʜᴏᴍᴇ ⇋', callback_data='start')
+]]
         reply_markup = InlineKeyboardMarkup(buttons)
         await query.message.edit_text(
             text=script.HELP_TXT,
@@ -1337,15 +1331,13 @@ async def cb_handler(client: Client, query: CallbackQuery):
 
     elif query.data == "about":
         buttons = [[
-            InlineKeyboardButton('✧ ‼️ ᴅɪꜱᴄʟᴀɪᴍᴇʀ ‼️ ✧', callback_data='disclaimer'),
+            InlineKeyboardButton('‼️ ᴅɪꜱᴄʟᴀɪᴍᴇʀ ‼️', callback_data='disclaimer'),
             InlineKeyboardButton ('✧ 🪔 sᴏᴜʀᴄᴇ ✧', callback_data='source'),
         ],[
-            InlineKeyboardButton('✧ ᴅᴏɴᴀᴛɪᴏɴ 💰 ✧', callback_data='donation'),
+            InlineKeyboardButton('ᴅᴏɴᴀᴛɪᴏɴ 💰', callback_data='donation'),
         ],[
-            InlineKeyboardButton('✧ ⇋ ʙᴀᴄᴋ ᴛᴏ ʜᴏᴍᴇ ⇋ ✧', callback_data='start')
-        ],[
-            InlineKeyboardButton('✧ Uᴘᴅᴀᴛᴇs Cʜᴀɴɴᴇʟ ✧', url='https://t.me/QuickTV_Shows')
-        ]]
+            InlineKeyboardButton('⇋ ʙᴀᴄᴋ ᴛᴏ ʜᴏᴍᴇ ⇋', callback_data='start')
+]]
         reply_markup = InlineKeyboardMarkup(buttons)
         await query.message.edit_text(
             text=script.ABOUT_TXT.format(temp.U_NAME, temp.B_NAME, OWNER_LNK),
@@ -1378,7 +1370,7 @@ async def cb_handler(client: Client, query: CallbackQuery):
                     ),
                     parse_mode=enums.ParseMode.HTML,
                     reply_markup=InlineKeyboardMarkup([[
-                        InlineKeyboardButton("✧ 🚀 Buy Premium 🚀 ✧", callback_data="premium_info")
+                        InlineKeyboardButton("🚀 Buy Premium 🚀", callback_data="premium_info")
                     ]])
                 )
                 await asyncio.sleep(DELETE_TIME)
@@ -1390,11 +1382,9 @@ async def cb_handler(client: Client, query: CallbackQuery):
 
     elif query.data == "source":
         buttons = [[
-            InlineKeyboardButton('✧ contact To admin 📜 ✧', url='https://t.me/+gLBpbDa_b5JkMGQ1'),
+            InlineKeyboardButton('contact To admin 📜', url='https://t.me/+gLBpbDa_b5JkMGQ1'),
             InlineKeyboardButton('⇋ ʙᴀᴄᴋ ⇋', callback_data='about')
-        ],[
-            InlineKeyboardButton('✧ Uᴘᴅᴀᴛᴇs Cʜᴀɴɴᴇʟ ✧', url='https://t.me/QuickTV_Shows')
-        ]]
+]]
         reply_markup = InlineKeyboardMarkup(buttons)
         await query.message.edit_text(
             text=script.SOURCE_TXT,
@@ -1421,9 +1411,9 @@ async def cb_handler(client: Client, query: CallbackQuery):
     elif query.data == "premium_info":
         try:
             btn = [[
-                InlineKeyboardButton('✧ • ʙᴜʏ ᴘʀᴇᴍɪᴜᴍ • ✧', callback_data='buy_info'),
+                InlineKeyboardButton('• ʙᴜʏ ᴘʀᴇᴍɪᴜᴍ •', callback_data='buy_info'),
             ],[
-                InlineKeyboardButton('✧ ⇋ ʙᴀᴄᴋ ᴛᴏ ʜᴏᴍᴇ ⇋ ✧', callback_data='start')
+                InlineKeyboardButton('⇋ ʙᴀᴄᴋ ᴛᴏ ʜᴏᴍᴇ ⇋', callback_data='start')
             ],[
                 InlineKeyboardButton('✧ Uᴘᴅᴀᴛᴇs Cʜᴀɴɴᴇʟ ✧', url='https://t.me/QuickTV_Shows')
             ]]
@@ -1441,10 +1431,10 @@ async def cb_handler(client: Client, query: CallbackQuery):
     elif query.data == "buy_info":
         try:
             btn = [[
-                InlineKeyboardButton('✧ ꜱᴛᴀʀ ✧', callback_data='star_info'),
-                InlineKeyboardButton('✧ ᴜᴘɪ ✧', callback_data='upi_info')
+                InlineKeyboardButton('ꜱᴛᴀʀ', callback_data='star_info'),
+                InlineKeyboardButton('ᴜᴘɪ', callback_data='upi_info')
             ],[
-                InlineKeyboardButton('✧ ⇋ ʙᴀᴄᴋ ᴛᴏ ᴘʀᴇᴍɪᴜᴍ ⇋ ✧', callback_data='premium_info')
+                InlineKeyboardButton('⇋ ʙᴀᴄᴋ ᴛᴏ ᴘʀᴇᴍɪᴜᴍ ⇋', callback_data='premium_info')
             ],[
                 InlineKeyboardButton('✧ Uᴘᴅᴀᴛᴇs Cʜᴀɴɴᴇʟ ✧', url='https://t.me/QuickTV_Shows')
             ]]
@@ -1461,7 +1451,7 @@ async def cb_handler(client: Client, query: CallbackQuery):
     elif query.data == "upi_info":
         try:
             btn = [[
-                InlineKeyboardButton('✧ • ꜱᴇɴᴅ  ᴘᴀʏᴍᴇɴᴛ ꜱᴄʀᴇᴇɴꜱʜᴏᴛ • ✧', url=OWNER_LNK),
+                InlineKeyboardButton('• ꜱᴇɴᴅ  ᴘᴀʏᴍᴇɴᴛ ꜱᴄʀᴇᴇɴꜱʜᴏᴛ •', url=OWNER_LNK),
             ],[
                 InlineKeyboardButton('⇋ ʙᴀᴄᴋ ⇋', callback_data='buy_info')
             ],[
@@ -1480,11 +1470,11 @@ async def cb_handler(client: Client, query: CallbackQuery):
     elif query.data == "star_info":
         try:
             btn = [
-                InlineKeyboardButton(f"✧ {stars}⭐ ✧", callback_data=f"buy_{stars}")
+                InlineKeyboardButton(f"{stars}⭐", callback_data=f"buy_{stars}")
                 for stars, days in STAR_PREMIUM_PLANS.items()
             ]
             buttons = [btn[i:i + 2] for i in range(0, len(btn), 2)]
-            buttons.append([InlineKeyboardButton("✧ ⋞ ʙᴀᴄᴋ ✧", callback_data="buy_info")])
+            buttons.append([InlineKeyboardButton("⋞ ʙᴀᴄᴋ", callback_data="buy_info")])
             reply_markup = InlineKeyboardMarkup(buttons)
             await client.edit_message_media(
                 chat_id=query.message.chat.id,
