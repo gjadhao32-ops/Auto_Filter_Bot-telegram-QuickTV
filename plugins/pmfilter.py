@@ -1581,6 +1581,34 @@ async def auto_filter(client, msg, spoll=False):
         key = f"{message.chat.id}-{message.id}"
         FRESH[key] = search
         temp.GETALL[key] = files
+
+        # In private chat, deliver every matching file automatically.
+        # Keep the existing /start delivery flow so force-join, verification,
+        # daily limits, premium quotas, captions and auto-delete stay enforced.
+        if message.chat.type == enums.ChatType.PRIVATE and not spoll:
+            all_files = list(files)
+            page_offset = offset
+            while page_offset not in ("", None):
+                next_files, next_offset, _ = await get_search_results(
+                    message.chat.id, search, offset=page_offset, filter=True
+                )
+                if not next_files:
+                    break
+                all_files.extend(next_files)
+                if next_offset == page_offset:
+                    break
+                page_offset = next_offset
+            temp.GETALL[key] = all_files
+            try:
+                if m:
+                    await m.delete()
+            except Exception:
+                pass
+            from plugins.commands import start as deliver_search_files
+            message.command = ["start", f"allfiles_{message.chat.id}_{key}"]
+            await deliver_search_files(client, message)
+            return
+
         req = message.from_user.id if message.from_user else 0
         try:
             asyncio.create_task(client.send_reaction(chat_id=message.chat.id, message_id=message.id, emoji="🍿"))
