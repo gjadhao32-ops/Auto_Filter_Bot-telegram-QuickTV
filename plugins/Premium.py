@@ -72,7 +72,7 @@ async def myplan(client, message):
                 photo=SUBSCRIPTION, 
                 caption=caption,
                 reply_markup=InlineKeyboardMarkup(
-                    [[InlineKeyboardButton("🔥 ᴇxᴛᴇɴᴅ ᴘʟᴀɴ", callback_data="premium_info")]]
+                    [[InlineKeyboardButton(" ᴇxᴛᴇɴᴅ ᴘʟᴀɴ", callback_data="premium_info")]]
                 )
             )
         else:
@@ -84,7 +84,7 @@ async def myplan(client, message):
                     f"ʙᴜʏ ᴏᴜʀ ꜱᴜʙꜱᴄʀɪᴘᴛɪᴏɴ ᴛᴏ ᴇɴᴊᴏʏ ᴘʀᴇᴍɪᴜᴍ ʙᴇɴᴇꜰɪᴛꜱ.</b>"
                 ),
                 reply_markup=InlineKeyboardMarkup(
-                    [[InlineKeyboardButton("💎 ᴄʜᴇᴄᴋᴏᴜᴛ ᴘʀᴇᴍɪᴜᴍ ᴘʟᴀɴꜱ", callback_data='premium_info')]]
+                    [[InlineKeyboardButton(" ᴄʜᴇᴄᴋᴏᴜᴛ ᴘʀᴇᴍɪᴜᴍ ᴘʟᴀɴꜱ", callback_data='premium_info')]]
                 )
             )
     except Exception as e:
@@ -200,7 +200,7 @@ async def plan(client, message):
         ],[
             InlineKeyboardButton('ꜰʀᴇᴇ ᴛʀɪᴀʟ •', callback_data='free')
         ],[
-            InlineKeyboardButton('🚫 ᴄʟᴏꜱᴇ 🚫', callback_data='close_data', style=enums.ButtonStyle.DANGER)
+            InlineKeyboardButton(' ᴄʟᴏꜱᴇ ', callback_data='close_data', style=enums.ButtonStyle.DANGER)
         ]]
     msg = await message.reply_photo(
         photo="https://graph.org/file/86da2027469565b5873d6.jpg",
