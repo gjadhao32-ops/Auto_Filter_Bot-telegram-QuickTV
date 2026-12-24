@@ -87,9 +87,9 @@ AUTH_USERS = (auth_users + ADMINS) if auth_users else []
 PREMIUM_USER = [int(user) if id_pattern.search(user) else user for user in environ.get('PREMIUM_USER', '-1003934518939').split()]
 
 # Social & Community Links
-GRP_LNK = environ.get('GRP_LNK', 'https://t.me/Kuku_Tv_Story_Tv_Quick_Tv')
+GRP_LNK = environ.get('GRP_LNK', 'https://t.me/QuickTV_Shows')
 OWNER_LNK = environ.get('OWNER_LNK', 'https://t.me/ironMan6081')
-UPDATE_CHNL_LNK = environ.get('UPDATE_CHNL_LNK', 'https://t.me/Kuku_Tv_Story_Tv_Quick_Tv')
+UPDATE_CHNL_LNK = environ.get('UPDATE_CHNL_LNK', 'https://t.me/QuickTV_Shows')
 
 
 # ==============================================================================
@@ -142,7 +142,7 @@ INDEX_CAPTION = is_enabled(environ.get('SAVE_CAPTION', "True"), True)
 COVERX = is_enabled(environ.get('COVERX', "True"), True)
 PROTECT_CONTENT = is_enabled(environ.get('PROTECT_CONTENT', "False"), False)
 PM_SEARCH = is_enabled(environ.get('PM_SEARCH', "True"), True)
-EMOJI_MODE = is_enabled(environ.get('EMOJI_MODE', "True"), True)
+EMOJI_MODE = is_enabled(environ.get('EMOJI_MODE', "False"), False)
 BUTTON_MODE = is_enabled(environ.get('BUTTON_MODE', "False"), False)
 P_TTI_SHOW_OFF = is_enabled(environ.get('P_TTI_SHOW_OFF', "False"), False)
 MAX_BTN = is_enabled(environ.get('MAX_BTN', "True"), True)
