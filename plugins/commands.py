@@ -135,8 +135,8 @@ async def start(client, message):
             await client.send_message(LOG_CHANNEL, script.LOG_TEXT_P.format(message.from_user.id, message.from_user.mention))
         if len(message.command) != 2:
             buttons = [[
-                        InlineKeyboardButton('Hᴇʟᴘ 📢', callback_data='help'),
-                        InlineKeyboardButton('Uᴘɢʀᴀᴅᴇ 🎟️', callback_data="premium_info"),
+                        InlineKeyboardButton('✧ Hᴇʟᴘ 📢 ✧', callback_data='help'),
+                        InlineKeyboardButton('✧ Uᴘɢʀᴀᴅᴇ 🎟️ ✧', callback_data="premium_info"),
                     ],[
                         InlineKeyboardButton('✧ Uᴘᴅᴀᴛᴇs Cʜᴀɴɴᴇʟ ✧', url='https://t.me/QuickTV_Shows')
                     ]]
@@ -175,8 +175,8 @@ async def start(client, message):
 
         if len(message.command) == 2 and message.command[1] in ["subscribe", "error", "okay", "help"]:
             buttons = [[
-                        InlineKeyboardButton('Hᴇʟᴘ 📢', callback_data='help'),
-                        InlineKeyboardButton('Uᴘɢʀᴀᴅᴇ 🎟️', callback_data="premium_info"),
+                        InlineKeyboardButton('✧ Hᴇʟᴘ 📢 ✧', callback_data='help'),
+                        InlineKeyboardButton('✧ Uᴘɢʀᴀᴅᴇ 🎟️ ✧', callback_data="premium_info"),
                     ],[
                         InlineKeyboardButton('✧ Uᴘᴅᴀᴛᴇs Cʜᴀɴɴᴇʟ ✧', url='https://t.me/QuickTV_Shows')
                     ]]
