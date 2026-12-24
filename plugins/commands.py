@@ -439,16 +439,8 @@ async def start(client, message):
                     title = clean_filename(files1.file_name)
                     cover = files1.cover
                     size = get_size(files1.file_size)
-                    original_caption = files1.caption or clean_filename(files1.file_name)
-                    caption_template = CUSTOM_FILE_CAPTION
-                    if caption_template:
-                        try:
-                            f_caption = caption_template.format(title=title or "", file_name=title or "", file_size=size or "", file_caption=original_caption or "")
-                        except Exception as e:
-                            logger.warning("Failed to format all-files caption: %s", e)
-                            f_caption = f"<b>{original_caption}</b>"
-                    else:
-                        f_caption = f"<b>{original_caption}</b>"
+                    # Keep bot-delivered media captions to the file name only.
+                    f_caption = f"<code>{title}</code>"
                     btn = await stream_buttons(message.from_user.id, file_id)
                     if files1.file_type == 'video':
                         msg = await client.send_video(
@@ -520,16 +512,8 @@ async def start(client, message):
                 file = getattr(msg, filetype.value)
                 title = clean_filename(file.file_name)
                 size=get_size(file.file_size)
-                original_caption = details[0].caption or title or ""
+                # Keep bot-delivered media captions to the file name only.
                 f_caption = f"<code>{title}</code>"
-                settings = await get_settings(int(grp_id))
-                caption_template = settings.get('caption', CUSTOM_FILE_CAPTION)
-                if caption_template:
-                    try:
-                        f_caption = caption_template.format(title=title or "", file_name=title or "", file_size=size or "", file_caption=original_caption)
-                    except Exception as e:
-                        logger.warning("Failed to format caption: %s", e)
-                        f_caption = f"<code>{title}</code>"
                 await msg.edit_caption(f_caption, reply_markup=InlineKeyboardMarkup(btn))
                 if not is_premium:
                     await notify_daily_file_status(client, user_id)
@@ -549,16 +533,8 @@ async def start(client, message):
         title = clean_filename(files.file_name)
         size = get_size(files.file_size)
         cover = files.cover if files.cover else None
-        original_caption = files.caption or title or ""
-        caption_template = settings.get('caption', CUSTOM_FILE_CAPTION)
-        if caption_template:
-            try:
-                f_caption = caption_template.format(title=title or "", file_name=title or "", file_size=size or "", file_caption=original_caption)
-            except Exception as e:
-                logger.warning("Failed to format file caption: %s", e)
-                f_caption = f"<b>{original_caption}</b>"
-        else:
-            f_caption = f"<b>{original_caption}</b>"
+        # Keep bot-delivered media captions to the file name only.
+        f_caption = f"<code>{title}</code>"
         if is_premium and not is_admin and not await check_prime_download_quota(client, user_id):
             return
         btn = await stream_buttons(message.from_user.id, file_id)
