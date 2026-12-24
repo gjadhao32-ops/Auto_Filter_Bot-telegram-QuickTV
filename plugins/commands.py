@@ -439,7 +439,7 @@ async def start(client, message):
                     title = clean_filename(files1.file_name)
                     cover = files1.cover
                     size = get_size(files1.file_size)
-                                        original_caption = files1.caption or clean_filename(files1.file_name)
+                    original_caption = files1.caption or clean_filename(files1.file_name)
                     caption_template = CUSTOM_FILE_CAPTION
                     if caption_template:
                         try:
