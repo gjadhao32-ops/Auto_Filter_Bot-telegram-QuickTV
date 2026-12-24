@@ -439,10 +439,16 @@ async def start(client, message):
                     title = clean_filename(files1.file_name)
                     cover = files1.cover
                     size = get_size(files1.file_size)
-                    # Send the exact original caption saved from the database upload.
-                    # Do not replace it with the bot's custom caption template.
-                    f_caption = files1.caption or clean_filename(files1.file_name)
-                    f_caption = f"<b>{f_caption}</b>"
+                                        original_caption = files1.caption or clean_filename(files1.file_name)
+                    caption_template = CUSTOM_FILE_CAPTION
+                    if caption_template:
+                        try:
+                            f_caption = caption_template.format(title=title or "", file_name=title or "", file_size=size or "", file_caption=original_caption or "")
+                        except Exception as e:
+                            logger.warning("Failed to format all-files caption: %s", e)
+                            f_caption = f"<b>{original_caption}</b>"
+                    else:
+                        f_caption = f"<b>{original_caption}</b>"
                     btn = await stream_buttons(message.from_user.id, file_id)
                     if files1.file_type == 'video':
                         msg = await client.send_video(
@@ -514,12 +520,13 @@ async def start(client, message):
                 file = getattr(msg, filetype.value)
                 title = clean_filename(file.file_name)
                 size=get_size(file.file_size)
+                original_caption = details[0].caption or title or ""
                 f_caption = f"<code>{title}</code>"
                 settings = await get_settings(int(grp_id))
-                DREAMX_CAPTION = settings.get('caption', CUSTOM_FILE_CAPTION)
-                if DREAMX_CAPTION:
+                caption_template = settings.get('caption', CUSTOM_FILE_CAPTION)
+                if caption_template:
                     try:
-                        f_caption=DREAMX_CAPTION.format(file_name= '' if title is None else title, file_size='' if size is None else size, file_caption='')
+                        f_caption = caption_template.format(title=title or "", file_name=title or "", file_size=size or "", file_caption=original_caption)
                     except Exception as e:
                         logger.warning("Failed to format caption: %s", e)
                         f_caption = f"<code>{title}</code>"
@@ -542,9 +549,16 @@ async def start(client, message):
         title = clean_filename(files.file_name)
         size = get_size(files.file_size)
         cover = files.cover if files.cover else None
-        # Use the original database-upload caption in bot file delivery too.
-        f_caption = files.caption or clean_filename(files.file_name)
-        f_caption = f"<b>{f_caption}</b>"
+                original_caption = files.caption or title or ""
+        caption_template = settings.get('caption', CUSTOM_FILE_CAPTION)
+        if caption_template:
+            try:
+                f_caption = caption_template.format(title=title or "", file_name=title or "", file_size=size or "", file_caption=original_caption)
+            except Exception as e:
+                logger.warning("Failed to format file caption: %s", e)
+                f_caption = f"<b>{original_caption}</b>"
+        else:
+            f_caption = f"<b>{original_caption}</b>"
         if is_premium and not is_admin and not await check_prime_download_quota(client, user_id):
             return
         btn = await stream_buttons(message.from_user.id, file_id)
